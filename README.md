@@ -4,9 +4,9 @@ A free kick/bass ducker with phase alignment, as a VST® 3 plug-in (VST3) for ma
 
 Bassbed ducks the bass on every kick, triggered by the kick's MIDI notes or by the kick audio, in up to three bands. It shows where kick and bass cancel each other, and it can line up the phase of the bass with one click, so that the low end adds up instead of fighting. With MIDI as the trigger it runs with zero latency.
 
-![Bassbed with one curve for the whole bass](screenshot.png)
+![Bassbed with three bands side by side, each with its own curve](screenshot.png)
 
-![Bassbed with three bands, the mid band selected](screenshot_bands.png)
+![Bassbed with the low band across the whole width](screenshot_bands.png)
 
 **[Download](https://github.com/Teddish/Bassbed/releases)** · **[Manual](MANUAL.md)** · **[Questions, bugs and feature requests](https://github.com/Teddish/Bassbed/issues)**
 
@@ -54,25 +54,26 @@ The build is made on Ubuntu 24.04. Measured on the file itself, it needs glibc 2
 
 Bassbed goes on the **bass track**. A normal session needs three steps; everything after this section is reference.
 
-1. **Feed it the kick.** Route the kick track into the plugin's **sidechain**. The waveform display and every phase measurement work from this signal: without the kick audio Bassbed can still duck, but it cannot show or measure where kick and bass cancel. For the *timing* of the duck, the kick's **MIDI notes** are the best trigger (exact, zero latency, see [Setting up the MIDI trigger](MANUAL.md#setting-up-the-midi-trigger) in the manual). If you have no MIDI, the kick audio alone is enough: set the trigger to **AUDIO** (10 ms latency, compensated by the host).
-2. **Duck in three bands.** Switch on **Bands**, drag the two crossovers in the band strip and give each band its curve; **Shape from Kick** sets a starting point from the kick's fundamental. The display then shows what is left between kick and bass: **green** where they add up, **red hatched** where they cancel.
-3. **Fix what still cancels.** Either at the source, in the synth that plays the bass (start phase or retrigger of the oscillator, tuning), or directly in Bassbed: **Delay** and **Invert** in the phase row, or **Align**, which sets both for you. This fixed alignment costs no latency.
+1. **Feed it the kick.** Route the kick track into the plugin's **sidechain**. The waveforms in the curve fields and every phase measurement work from this signal: without the kick audio Bassbed can still duck, but it cannot show or measure where kick and bass cancel. For the *timing* of the duck, the kick's **MIDI notes** are the best trigger (exact, zero latency, see [Setting up the MIDI trigger](MANUAL.md#setting-up-the-midi-trigger) in the manual). If you have no MIDI, the kick audio alone is enough: set the trigger to **AUDIO** (10 ms latency, compensated by the host).
+2. **Duck in three bands.** Bands are on in a new instance (switch them in the **Tools** menu). Drag the two crossovers in the frequency field and give each band its curve in its column; **Shape from Kick** (Tools) sets a starting point from the kick's fundamental. The bar under the low band's curve then shows what is left between kick and bass: **green** where they add up, **red dashed** where they cancel.
+3. **Fix what still cancels.** Either at the source, in the synth that plays the bass (start phase or retrigger of the oscillator, tuning), or directly in Bassbed: **Delay** and **Invert** in the phase field, or **Align**, which sets both for you. This fixed alignment costs no latency.
 
-**If the kick is not detected in AUDIO mode.** Open the **ANALYSIS** tab: its bottom row holds **Threshold**, **Lowpass** and the **Kick level** meter, whose line marks the threshold. A kick that rises above that line is detected. *Auto measure* sets both values from the last hits while you play with the plugin window open, and it keeps the threshold well below the kick, so quieter hits between loud ones count too. If a kick is still missed, switch **Auto measure** off and lower **Threshold** by hand. Raise **Lowpass** if the kick has little energy below it (a short or high-pitched kick): the level is measured below the lowpass. One case remains: a quiet hit inside the long tail of the kick before it, when it barely rises above that tail. In AUDIO mode Threshold also sits in the context row under the display. Up to v0.20.3 a kick could be missed although it was above the line, and Auto measure pushed the threshold up to just below the kick; if AUDIO mode let you down there, try it again.
+**If the kick is not detected in AUDIO mode.** Open **Analysis** (bottom right): it holds **Threshold**, **Lowpass** and the **Kick level** meter, whose line marks the threshold. A kick that rises above that line is detected. *Auto measure* sets both values from the last hits while you play with the plugin window open, and it keeps the threshold well below the kick, so quieter hits between loud ones count too. If a kick is still missed, switch **Auto measure** off and lower **Threshold** by hand. Raise **Lowpass** if the kick has little energy below it (a short or high-pitched kick): the level is measured below the lowpass. One case remains: a quiet hit inside the long tail of the kick before it, when it barely rises above that tail. In AUDIO mode Threshold also sits in the AUDIO button of the trigger in the header. Up to v0.20.3 a kick could be missed although it was above the line, and Auto measure pushed the threshold up to just below the kick; if AUDIO mode let you down there, try it again.
 
-**What you can ignore.** Apart from these detection settings, the tabs **ANALYSIS** and **SPECTRUM** in the footer mainly exist to check what the plugin measures: the history per hit, the pitch of kick and bass, the spectrogram. I built them as test instruments. For normal use you can probably leave them closed; the display, the band strip and the phase row show everything the three steps need.
+**What you can ignore.** Apart from these detection settings, the views **Analysis** and **Spectrum** (bottom right) mainly exist to check what the plugin measures: the history per hit, the pitch of kick and bass, the spectrogram. I built them as test instruments. For normal use you can probably leave them closed; the band columns, the frequency field and the phase field show everything the three steps need.
 
 **What costs latency, and what changes the sound.** Ducking and the fixed alignment are free. Letting the plugin correct the phase by itself for every hit is not:
 
 | Function | Latency | Good to know |
 |---|---|---|
-| Ducking with MIDI or Sync trigger, Bands, Mono, Delay, Invert, Align, Auto | 0 | With Bands or Mono the crossover still delays the bass by a few milliseconds that the host cannot compensate (see [Bands](MANUAL.md#bands-since-v04)). |
+| Ducking with MIDI or Sync trigger, Delay, Invert, Align, Auto; Bands and Mono with Crossover *Classic* | 0 | With the classic crossover, Bands or Mono still delay the bass by a few milliseconds that the host cannot compensate, and they can raise peaks (see [Bands](MANUAL.md#bands-since-v04)). |
+| **Linear-phase crossover** (Tools menu → Crossover; default for new instances since v0.25.0) | **18.5 ms**, fixed | No phase shift and no peaks above the input outside the duck. Costs this latency while selected, also with Bands and Mono off; projects saved before v0.25.0 open with Classic. Below 120 Hz (Bands) or 150 Hz (Mono) pre-ringing may be audible at loud levels; the status line says so. |
 | Audio trigger | 10 ms | Needed to detect the kick in the signal. |
-| Leading anti-click, negative Shift, Ring | up to 10 ms | Leading anti-click: its crossfade time (2 to 10 ms). Negative Shift: its amount (up to 5 ms). Ring: 5 ms. |
-| **Tracking** (SETTINGS → Mode) | **150 to 360 ms**, default 260 ms | Picks delay and polarity anew for every hit. It has to look ahead to do that. |
+| Leading anti-click, negative Shift, Ring | up to 15 ms | Leading anti-click: its crossfade time (2 to 10 ms). Negative Shift: its amount (up to 5 ms). The two add up. Ring: 5 ms, unless the plugin already has that much. |
+| **Tracking** (Settings → Mode) | **150 to 360 ms**, default 260 ms | Picks delay and polarity anew for every hit. It has to look ahead to do that. |
 | **Follow pitch** (on top of tracking) | needs tracking at 360 ms | Experimental. It does more than shift the bass: it actively reshapes the bass waveform below 120 Hz while the kick is loud. That bends the pitch of the bass and can change its tone. Listen before you keep it. |
 
-The host compensates reported latency in the mix, but not while you play or record through the plugin: switch tracking off for that. The current value is always at the bottom left of the window.
+The host compensates reported latency in the mix, but not while you play or record through the plugin: switch tracking off and the crossover to Classic for that. The current value is shown on the right of the row *All bands*.
 
 ## Status
 
